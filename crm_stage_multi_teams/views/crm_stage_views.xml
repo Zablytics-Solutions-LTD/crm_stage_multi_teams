@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Inherit Stage form to replace team_id with team_ids -->
+    <record id="view_crm_stage_form_multi_team" model="ir.ui.view">
+        <field name="name">crm.stage.form.multi.team</field>
+        <field name="model">crm.stage</field>
+        <field name="inherit_id" ref="crm.crm_stage_form"/>
+        <field name="arch" type="xml">
+            <!-- Hide original team_id -->
+            <!-- <xpath expr="//field[@name='team_id']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath> -->
+            <!-- Insert multi-team field just after the legacy spot -->
+            <xpath expr="//field[@name='team_id']" position="after">
+                <field name="team_ids" widget="many2many_tags" placeholder="All teams if empty"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Inherit Stage tree to show team_ids -->
+    <record id="view_crm_stage_tree_multi_team" model="ir.ui.view">
+        <field name="name">crm.stage.list.multi.team</field>
+        <field name="model">crm.stage</field>
+        <field name="inherit_id" ref="crm.crm_stage_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='team_id']" position="replace">
+                <field name="team_ids" widget="many2many_tags"/>
+            </xpath>
+        </field>
+    </record>
+
+
+    <!-- crm.lead inherit form view -->
+    <record id="crm_lead_view_form" model="ir.ui.view">
+        <field name="name">crm.lead.inherit.view.form</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+        <field name="arch" type="xml">
+            <!-- Add your xpath here -->
+            <xpath expr="//field[@name='stage_id']" position="attributes">
+                <attribute name="domain">['|', ('team_ids', 'in', [team_id]), ('team_ids', '=', False)]</attribute>
+                
+            </xpath>
+            
+        </field>
+    </record>
+
+
+    <!-- crm.lead inherit search view -->
+    <record id="crm_opportunity_report_view_search_inherit" model="ir.ui.view">
+        <field name="name">crm.lead.inherit.view.search</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_opportunity_report_view_search"/>
+        <field name="arch" type="xml">
+            <!-- Add your xpath here -->
+            <xpath expr="//field[@name='stage_id']" position="attributes">
+                <attribute name="domain">['|', ('team_ids', 'in', [team_id]), ('team_ids', '=', False)]</attribute>
+                
+            </xpath>
+            
+        </field>
+    </record>
+</odoo>
